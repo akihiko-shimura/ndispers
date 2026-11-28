@@ -38,7 +38,13 @@ This file is for changing the package — most commonly, adding a crystal.
    numpy functions (`test_compiled_modules_are_current` fails until you do).
 5. Add the new class to the media list in `docs/llms.txt`, then
    `uv run python tools/gen_llms_full.py` (tests enforce both).
-6. Tests: add a regression pin comparing `n` at a few wavelengths against
+6. `uv run python tools/gen_material_pages.py` — regenerates the material
+   pages under `docs/materials/` (`test_material_pages_are_current` fails
+   until you do). A new material gets a page by itself; add an entry to
+   `MATERIALS` in that script only to set its display name, preferred source
+   or quasi-phase-matching geometry. Also add its class to
+   `docs/api/crystals.md` or `glasses.md`.
+7. Tests: add a regression pin comparing `n` at a few wavelengths against
    values printed in the source paper (see `ndispers/tests/test_LBO.py` for
    the pattern). Run `uv run pytest ndispers/tests -q`.
 
@@ -54,4 +60,5 @@ See docs/RELEASING.md. Versions are stamped with
 - `ndispers/media/{crystals,glasses}/` — one file per medium+source.
 - `ndispers/_compiled/` — generated; never edit, regenerate (step 4).
 - `docs/dev/` — plans and theory notes; `docs/dev/todo.md` is the queue.
+- `docs/materials/` — generated; never edit, regenerate (step 6).
 - `apps/` — marimo web apps (GitHub Pages).

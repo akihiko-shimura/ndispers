@@ -13,6 +13,9 @@ docs_dir: docs
 exclude_docs: |
   /dev/
   /RELEASING.md
+# one generated page per material, reached from materials/index.md
+not_in_nav: |
+  /materials/*.md
 
 theme:
   name: material
@@ -42,6 +45,7 @@ nav:
   - Home: index.md
   - Conventions: conventions.md
   - Validation: validation.md
+  - Materials: materials/index.md
   - Media catalog:
       - Crystals: api/crystals.md
       - Glasses: api/glasses.md
@@ -76,6 +80,9 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.arithmatex:
       generic: true
+
+extra_css:
+  - stylesheets/materials.css
 
 extra_javascript:
   - javascripts/mathjax.js

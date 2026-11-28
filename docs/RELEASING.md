@@ -38,7 +38,10 @@ remove.
    (`test_compiled_modules_are_current` fails until this is done.) If media,
    `docs/llms.txt` or `docs/conventions.md` changed, also regenerate the agent
    reference: `uv run python tools/gen_llms_full.py`
-   (`test_llms_full_txt_is_current` fails until you do).
+   (`test_llms_full_txt_is_current` fails until you do). If media,
+   `_baseclass.py` or `groups/` changed, also regenerate the material pages:
+   `uv run python tools/gen_material_pages.py`
+   (`test_material_pages_are_current` fails until you do).
 2. Stamp the new version everywhere at once — `ndispers/__init__.py` and
    `CITATION.cff` (version and release date). Never edit these by hand:
 

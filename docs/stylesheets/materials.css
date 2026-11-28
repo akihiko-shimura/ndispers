@@ -1,0 +1,20 @@
+/* Figures on the material pages (inline SVG from tools/gen_material_pages.py).
+   Text and rules take the theme's own colours, so both colour schemes work;
+   the series colours are stepped separately for the dark scheme. */
+.md-typeset .nd-figure { width: 100%; margin: 1.5em 0; }
+.nd-chart { width: 100%; height: auto; display: block; font-family: inherit; }
+.nd-chart .nd-grid { stroke: var(--md-default-fg-color--lightest); stroke-width: 1; }
+.nd-chart .nd-axis { stroke: var(--md-default-fg-color--lighter); stroke-width: 1; }
+.nd-chart .nd-tick { fill: var(--md-default-fg-color--light); font-size: 13px;
+                     font-variant-numeric: tabular-nums; }
+.nd-chart .nd-label,
+.nd-chart .nd-legend { fill: var(--md-default-fg-color--light); font-size: 13px; }
+.nd-chart .nd-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.nd-chart .nd-s1 { stroke: #2a78d6; }
+.nd-chart .nd-s2 { stroke: #eb6834; }
+.nd-chart .nd-s3 { stroke: #1baf7a; }
+.nd-chart .nd-s4 { stroke: #eda100; }
+[data-md-color-scheme="slate"] .nd-chart .nd-s1 { stroke: #3987e5; }
+[data-md-color-scheme="slate"] .nd-chart .nd-s2 { stroke: #d95926; }
+[data-md-color-scheme="slate"] .nd-chart .nd-s3 { stroke: #199e70; }
+[data-md-color-scheme="slate"] .nd-chart .nd-s4 { stroke: #c98500; }

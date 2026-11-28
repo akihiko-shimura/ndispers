@@ -7,7 +7,8 @@ description: "Sellmeier equations, validity ranges and literature references for
 
 Each class carries, in its docstring, the Sellmeier equation it implements,
 its validity range and the literature the coefficients come from — the same
-text you get from `help(x)` or `x?`.
+text you get from `help(x)` or `x?`. Computed values, figures and worked
+examples for each material are on the [material pages](../materials/index.md).
 
 | Material | Classes |
 |---|---|
@@ -32,6 +33,7 @@ text you get from `help(x)` or `x?`.
 | [MgF₂](#mgf2) | `MgF2` |
 | [SLN](#sln) | `SLN` |
 | [MgO:LN](#mgoln) | `MgOLN_Zelmon1997` |
+| [CLN](#cln) | `CLN_Edwards1984`, `CLN_Jundt1997`, `CLN_Zelmon1997` |
 | [SLT](#slt) | `SLT` |
 
 ## β-BBO { #beta-bbo }
@@ -207,6 +209,16 @@ Magnesium fluoride; centrosymmetric, positive uniaxial - VUV windows and wave pl
 5 mol% MgO-doped congruent LiNbO₃, both rays, at 21 °C.
 
 ::: ndispers.media.crystals.MgOLN_Zelmon1997
+
+## CLN
+
+Undoped congruent LiNbO₃, three parameterisations.
+
+::: ndispers.media.crystals.CLN_Edwards1984
+
+::: ndispers.media.crystals.CLN_Jundt1997
+
+::: ndispers.media.crystals.CLN_Zelmon1997
 
 ## SLT
 

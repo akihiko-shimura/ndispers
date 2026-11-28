@@ -523,6 +523,26 @@ def test_compiled_modules_are_current():
     assert not stale, f"run `uv run python tools/compile_media.py`; stale: {stale}"
 
 
+def test_material_pages_are_current():
+    """docs/materials/ is generated from the media. Each page records a hash
+    of the sources it was computed from (its classes, the base and group
+    classes, the generator); a coefficient edited without re-running
+    tools/gen_material_pages.py would otherwise leave stale numbers online."""
+    import importlib.util, os
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    if not os.path.isdir(os.path.join(root, "docs", "materials")):
+        pytest.skip("docs not present in this checkout")
+    spec = importlib.util.spec_from_file_location(
+        "gen_material_pages", os.path.join(root, "tools", "gen_material_pages.py"))
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    expected = gen.expected_hashes()
+    on_disk = {p.name: gen.recorded_hash(p) for p in gen.OUT.glob("*.md")}
+    stale = sorted(name for name in expected.keys() | on_disk.keys()
+                   if expected.get(name) != on_disk.get(name))
+    assert not stale, f"run `uv run python tools/gen_material_pages.py`; stale: {stale}"
+
+
 @pytest.mark.parametrize("cls", [C.BetaBBO_Eimerl1987, C.LBO_KK2018_xy, C.SLN,
                                  C.BiBO_Miyata2009_yz, C.KTP_zx])
 def test_compiled_functions_agree_with_sympy(cls):
