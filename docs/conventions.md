@@ -84,7 +84,7 @@ the azimuthal angle from the x axis.
 |---|---|---|---|---|
 | `*_xy` | θ = π/2 | φ | z axis | xy plane |
 | `*_yz` | φ = π/2 | θ | x axis | yz plane |
-| `*_zx` | φ = π/2 | θ | y axis | zx plane |
+| `*_zx` | φ = 0 | θ | y axis | zx plane |
 
 The instance attributes tell you which case you have: `x.theta_rad` and
 `x.phi_rad` are each either a fixed value in radians, the string
