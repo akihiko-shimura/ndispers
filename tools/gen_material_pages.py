@@ -18,6 +18,7 @@ import hashlib
 import inspect
 import io
 import re
+import sys
 import textwrap
 import warnings
 from math import ceil, floor, log10, pi, radians
@@ -192,6 +193,26 @@ def title_of(description):
     return full[0].upper() + full[1:] if 'a' <= full[0] <= 'z' else full
 
 
+def source_file(cls):
+    """The file that defines cls (same rule as tools/compile_media.py):
+    crystals/__init__.py re-stamps __module__ on the classes it exports under
+    an alias, so for those inspect.getsourcefile names the package, not the
+    module holding the coefficients."""
+    mod = sys.modules[cls.__module__]
+    if hasattr(mod, '__path__'):
+        mod, = (m for name, m in sys.modules.items()
+                if name.startswith(cls.__module__ + '.') and any(v is cls for v in vars(m).values()))
+    return Path(mod.__file__)
+
+
+def constant(v):
+    """A coefficient as text: a literal as written, a computed float tidied,
+    a sequence item by item."""
+    if isinstance(v, (tuple, list)):
+        return ', '.join(constant(x) for x in v)
+    return repr(v) if len(repr(v)) <= 12 else f'{v:.10g}'
+
+
 def range_of(cls_name):
     return next(e['wl_range'] for e in nd.catalog() if e['name'] == cls_name)
 
@@ -242,7 +263,7 @@ class Source:
         return any(abs(self.val(r, 'n', wl, 120) - self.val(r, 'n', wl, 20)) > 0 for r in self.rays)
 
     def files(self):
-        return {inspect.getsourcefile(type(o)) for o in self.objs.values()}
+        return {source_file(type(o)) for o in self.objs.values()}
 
 
 class Material:
@@ -268,7 +289,7 @@ class Material:
 
     def source_hash(self):
         files = {Path(__file__), ROOT / 'ndispers' / '_baseclass.py', *(ROOT / 'ndispers' / 'groups').glob('*.py')}
-        files |= {Path(f) for s in self.sources.values() for f in s.files()}
+        files |= {f for s in self.sources.values() for f in s.files()}
         # sorted by content digest, so the result does not depend on where
         # the checkout or the installed package lives
         digests = sorted(hashlib.sha256(f.read_bytes()).hexdigest() for f in files)
@@ -364,7 +385,7 @@ def dispersion(m):
 def coefficients(s):
     by_ray, common = {}, []
     for key, v in s.obj.constants.items():
-        v = repr(v) if len(repr(v)) <= 12 else f'{v:.10g}'      # a literal as written; tidy a computed one
+        v = constant(v)
         hit = re.fullmatch(r'_?(.+)_([oexyz])', key)
         if hit and s.kind != 'isotropic':
             by_ray.setdefault(hit[1], {})[hit[2]] = v
