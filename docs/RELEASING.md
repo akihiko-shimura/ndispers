@@ -69,6 +69,12 @@ remove.
    <https://github.com/akihiko-shimura/ndispers/releases>. When results change,
    state the before and after values for the affected media — someone who has
    already computed with an earlier version needs to know whether to recompute.
+7. Once the release is on PyPI, point the browser apps at it: set
+   `ndispers==1.2.3` in the dependency header of `apps/explorer.py` and
+   `apps/phasematching.py`, then commit and push to `main`. The apps install
+   that exact version from PyPI in the browser, so they stay on the old
+   release until this is done, and they fail to load if it is done before the
+   upload. Each app shows the version it loaded in its first paragraph.
 
 ## Publishing by hand
 

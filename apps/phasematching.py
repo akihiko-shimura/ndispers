@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ndispers==0.18.0", "numpy", "plotly"]
+# dependencies = ["ndispers==0.20.0", "numpy", "plotly"]
 # ///
 """Phase-matching calculator for sum-frequency generation.
 
