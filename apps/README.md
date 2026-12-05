@@ -10,9 +10,12 @@ the whole calculation happens client-side.
 |---|---|
 | `explorer.py` | plot any of n, n_g, GVD, TOD, dn/dT or walk-off against any of wavelength, temperature or angle, for every medium |
 
-The explorer sweeps each medium over the wavelength range its own docstring
-states, not a fixed window: a 250-2000 nm sweep is empty for Ge or ZnGeP2 and
-extrapolates quartz five times past the end of its fit.
+The explorer sweeps each medium over its own wavelength range, not a fixed
+window: a 250-2000 nm sweep is empty for Ge or ZnGeP2. The range spans both
+the Sellmeier validity range and the transparency range, since a crystal is
+used well past the end of its fit (quartz: fit to 710 nm, transparent to
+4 µm). The part outside the validity range is an extrapolation: the plot
+shades it grey and a warning appears when the held wavelength lies there.
 | `phasematching.py` | collinear SFG: phase-matching angles, acceptance bandwidths, walk-off, effective nonlinearity |
 
 ## Run locally

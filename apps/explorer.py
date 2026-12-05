@@ -62,29 +62,38 @@ def _(np):
         "angle": ("angle", "deg", (0.0, 90.0)),
     }
 
-    def wl_range_nm(medium):
-        """The medium's own wavelength range, in nm, from its docstring.
+    def wl_ranges_nm(medium):
+        """(validity, transparency, sweep) of a medium, in nm.
 
-        A fixed 250-2000 nm window is useless for Ge or ZnGeP2 and misleading
-        for quartz, whose fit stops at 710 nm, so the sweep follows the
-        Validity range if the docstring states one and the transparency range
-        otherwise.
+        validity is where the Sellmeier fit was made and transparency is where
+        the medium can be used; either is None when the docstring gives no
+        figures. The sweep spans both: a fixed 250-2000 nm window is useless
+        for Ge or ZnGeP2, and the validity range alone stops quartz at 710 nm
+        although it is used to 4 µm. Outside the validity range the result is
+        an extrapolation, which the plot shades and the controls warn about.
         """
         import re
         doc = type(medium).__doc__ or ""
+        found = []
         for pattern in (r"Validity range\s*\n\s*-+\s*\n(.{0,600}?)(?:\n\s*\n|$)",
                         r"Transparency range\s*:([^\n]*)"):
             m = re.search(pattern, doc, re.S)
-            if not m:
-                continue
-            got = re.search(r"(\d+\.?\d*)\s*(?:to|-|–)\s*(\d+\.?\d*)", m.group(1))
-            if got:
-                lo, hi = (float(got.group(1)) * 1e3, float(got.group(2)) * 1e3)
-                if hi > lo:
-                    return lo, hi
-        return VARIABLES["wl"][2]
+            got = m and re.search(
+                r"(\d+\.?\d*)\s*(?:µm|um)?\s*(?:to|-|–)\s*(\d+\.?\d*)", m.group(1))
+            lo, hi = (float(got.group(1)) * 1e3, float(got.group(2)) * 1e3) if got else (0, 0)
+            found.append((lo, hi) if hi > lo else None)
+        # the package's own figure is the one its ValidityWarning uses; the
+        # docstring section is prose and its first span can be a sub-range
+        rng = getattr(medium, "_wl_range", None)
+        if rng:
+            found[0] = (rng[0] * 1e3, rng[1] * 1e3)
+        validity, transparency = found
+        spans = [r for r in found if r]
+        sweep = ((min(r[0] for r in spans), max(r[1] for r in spans))
+                 if spans else VARIABLES["wl"][2])
+        return validity, transparency, sweep
 
-    return QUANTITIES, VARIABLES, wl_range_nm
+    return QUANTITIES, VARIABLES, wl_ranges_nm
 
 
 @app.cell(hide_code=True)
@@ -160,12 +169,14 @@ def _(IS_ISOTROPIC, mo, pol, x):
 
 
 @app.cell(hide_code=True)
-def _(mo, wl_range_nm, x):
-    WL_LO, WL_HI = wl_range_nm(x)
-    # a wavelength inside this medium's range, 1064 nm when that is inside it
-    _default = 1064.0 if WL_LO < 1064.0 < WL_HI else round(0.5 * (WL_LO + WL_HI), 1)
+def _(mo, wl_ranges_nm, x):
+    VALID, TRANSP, (WL_LO, WL_HI) = wl_ranges_nm(x)
+    # start inside the fit: 1064 nm when the fit covers it (within the 1 % the
+    # warning below allows), else its middle
+    _lo, _hi = VALID or (WL_LO, WL_HI)
+    _default = 1064.0 if 0.99 * _lo <= 1064.0 <= 1.01 * _hi else round(0.5 * (_lo + _hi), 1)
     wl0 = mo.ui.number(WL_LO, WL_HI, value=_default, step=0.1)
-    return WL_HI, WL_LO, wl0
+    return TRANSP, VALID, WL_HI, WL_LO, wl0
 
 
 @app.cell(hide_code=True)
@@ -181,7 +192,7 @@ def _(IS_ISOTROPIC, QUANTITIES, VARIABLES, mo):
 
 
 @app.cell(hide_code=True)
-def _(IS_ISOTROPIC, T, angle, mo, quantity, variable, wl0):
+def _(IS_ISOTROPIC, T, TRANSP, VALID, angle, mo, pol, quantity, variable, wl0):
     # held values in the order the methods take them: n(wl, angle, T, pol)
     def _box(label, widget, width="5.5rem"):
         return mo.vstack(
@@ -197,17 +208,27 @@ def _(IS_ISOTROPIC, T, angle, mo, quantity, variable, wl0):
     else:
         _boxes += [_box("T (°C)", T)]
 
+    # the same 1 % grace band as the package's ValidityWarning, so 1064 nm in a
+    # fit that ends at 1060 nm stays quiet here as it does in Python
+    _warn = []
+    if VALID and not 0.99 * VALID[0] <= wl0.value <= 1.01 * VALID[1]:
+        _warn.append(f"λ = {wl0.value:g} nm is outside the Sellmeier validity range "
+                     f"{VALID[0]:g}-{VALID[1]:g} nm: the values are an extrapolation of the fit.")
+    if TRANSP and not TRANSP[0] <= wl0.value <= TRANSP[1]:
+        _warn.append(f"λ = {wl0.value:g} nm is outside the transparency range "
+                     f"{TRANSP[0]:g}-{TRANSP[1]:g} nm: the medium absorbs here.")
+
     mo.vstack([
         mo.hstack(_boxes, justify="start", gap=0.5),
         mo.hstack([quantity, variable], justify="start", gap=0.75),
-    ], gap=0.4)
+    ] + [mo.callout(mo.md("  \n".join(_warn)), kind="warn")] * bool(_warn), gap=0.4)
     return
 
 
 @app.cell(hide_code=True)
 def _(
-    IS_ISOTROPIC, QUANTITIES, T, VARIABLES, WL_HI, WL_LO, angle, go, mo, np,
-    pol, quantity, time, variable, wl0, x,
+    IS_ISOTROPIC, QUANTITIES, T, VALID, VARIABLES, WL_HI, WL_LO, angle, go, mo,
+    np, pol, quantity, time, variable, wl0, x,
 ):
     _q, _v = quantity.value, variable.value
     _qlabel, _qunit, _post = QUANTITIES[_q]
@@ -267,6 +288,12 @@ def _(
         showlegend=False,
         modebar=dict(orientation="v"),
     )
+    # grey where the curve is an extrapolation of the Sellmeier fit
+    _shaded = [(a, b) for a, b in ((WL_LO, VALID[0]), (VALID[1], WL_HI)) if b > a] \
+        if _v == "wl" and VALID else []
+    for _a, _b in _shaded:
+        _fig.add_vrect(x0=_a, x1=_b, fillcolor="rgba(0,0,0,0.08)", line_width=0,
+                       layer="below")
 
     # a flat curve is usually physics, not a bug: say which
     _yy = np.asarray(_y)
@@ -284,6 +311,9 @@ def _(
         _note = ""
     if _v == "wl":
         _note += f"  ·  swept over this medium's own range, {WL_LO:g}-{WL_HI:g} nm"
+        if _shaded:
+            _note += (f"  ·  grey: outside the Sellmeier validity range "
+                      f"{VALID[0]:g}-{VALID[1]:g} nm, extrapolated")
 
     mo.vstack([
         _fig,
